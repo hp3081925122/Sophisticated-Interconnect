@@ -2,6 +2,7 @@ package com.kzjy.mobackup;
 
 import com.kzjy.mobackup.core.DepositInteractionHandler;
 import com.kzjy.mobackup.core.PickupContext;
+import com.kzjy.mobackup.item.IRSLinkedItem;
 import com.kzjy.mobackup.registry.ModCreativeModeTabs;
 import com.kzjy.mobackup.registry.ModDataComponents;
 import com.kzjy.mobackup.registry.ModItems;
@@ -53,6 +54,7 @@ public final class MoBackup {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, MoBackup::onPickupPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, MoBackup::onPickupPost);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, DepositInteractionHandler::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, IRSLinkedItem::onRightClickBlock);
     }
 
     public static ResourceLocation rl(String path) {

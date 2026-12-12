@@ -39,6 +39,8 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            // 测试模组 self_mcp 加载后隐藏窗口，避免干扰使用电脑
+            systemProperty 'selfmcp.window', 'hidden'
         }
 
         server {
@@ -79,6 +81,11 @@ dependencies {
     implementation "curse.maven:sophisticated-core-618298:${project.sophisticated_core_file_id}"
     implementation "curse.maven:sophisticated-backpacks-422301:${project.sophisticated_backpacks_file_id}"
     compileOnly "curse.maven:applied-energistics-2-223794:${project.ae2_file_id}"
+
+    // 仅开发环境运行，用于测试 AE2 与 Tom's 兼容
+    runtimeOnly "curse.maven:applied-energistics-2-223794:${project.ae2_file_id}"
+    runtimeOnly "curse.maven:guideme-1173950:9366366"
+    runtimeOnly "curse.maven:toms-storage-378609:8769956"
 }
 
 tasks.withType(ProcessResources).configureEach {
