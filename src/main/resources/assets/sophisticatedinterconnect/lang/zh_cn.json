@@ -1,0 +1,13 @@
+{
+  "item.sophisticatedinterconnect.dimensional_magnet_upgrade": "次元磁吸升级",
+  "item.sophisticatedinterconnect.dimensional_magnet_upgrade.tooltip": "将范围内掉落物直接吸入绑定的存储网络",
+  "item.sophisticatedinterconnect.dimensional_pickup_upgrade": "次元拾取升级",
+  "item.sophisticatedinterconnect.dimensional_pickup_upgrade.tooltip": "拾取的物品直接进入绑定的存储网络",
+  "item.sophisticatedinterconnect.dimensional_deposit_upgrade": "次元卸货升级",
+  "item.sophisticatedinterconnect.dimensional_deposit_upgrade.tooltip": "潜行右键 RS、AE2 网络方块或 Tom's 物品栏连接器卸货",
+  "creativetab.sophisticatedinterconnect_tab": "精妙互联",
+  "misc.sophisticatedinterconnect.link.linked": "已绑定存储网络",
+  "misc.sophisticatedinterconnect.link.not_found": "未找到可用的存储网络",
+  "misc.sophisticatedinterconnect.link.unlinked": "未绑定：潜行右键RS控制器、AE2网络方块或Tom's物品栏连接器",
+  "misc.sophisticatedinterconnect.link.tooltip": "已绑定（%1$s, %2$s, %3$s），维度%4$s"
+}

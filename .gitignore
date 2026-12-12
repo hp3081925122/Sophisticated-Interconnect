@@ -30,3 +30,7 @@ Thumbs.db
 *.iml
 *.ipr
 *.iws
+*迁移文档*.md
+!gradle/wrapper/gradle-wrapper.jar
+
+run-data/

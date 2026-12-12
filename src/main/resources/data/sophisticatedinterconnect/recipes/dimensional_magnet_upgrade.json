@@ -1,0 +1,15 @@
+{
+  "type": "sophisticatedcore:upgrade_next_tier",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "BCB",
+    "AAA"
+  ],
+  "key": {
+    "A": { "item": "minecraft:popped_chorus_fruit" },
+    "B": { "item": "minecraft:gold_ingot" },
+    "C": { "item": "sophisticatedinterconnect:dimensional_pickup_upgrade" }
+  },
+  "result": { "item": "sophisticatedinterconnect:dimensional_magnet_upgrade", "count": 1 }
+}

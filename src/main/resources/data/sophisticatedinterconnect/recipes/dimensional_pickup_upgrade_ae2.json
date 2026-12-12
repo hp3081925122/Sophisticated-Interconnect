@@ -1,0 +1,18 @@
+{
+  "conditions": [{ "type": "forge:mod_loaded", "modid": "ae2" }],
+  "type": "sophisticatedcore:upgrade_next_tier",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "AVA"
+  ],
+  "key": {
+    "A": { "item": "minecraft:ender_eye" },
+    "B": { "item": "ae2:controller" },
+    "C": { "item": "minecraft:dragon_breath" },
+    "D": { "item": "sophisticatedbackpacks:advanced_pickup_upgrade" },
+    "V": { "item": "minecraft:nether_star" }
+  },
+  "result": { "item": "sophisticatedinterconnect:dimensional_pickup_upgrade", "count": 1 }
+}

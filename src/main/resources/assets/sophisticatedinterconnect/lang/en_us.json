@@ -1,0 +1,13 @@
+{
+  "item.sophisticatedinterconnect.dimensional_magnet_upgrade": "Dimensional Magnet Upgrade",
+  "item.sophisticatedinterconnect.dimensional_magnet_upgrade.tooltip": "Pulls items in range directly into the linked storage network",
+  "item.sophisticatedinterconnect.dimensional_pickup_upgrade": "Dimensional Pickup Upgrade",
+  "item.sophisticatedinterconnect.dimensional_pickup_upgrade.tooltip": "Picked up items go directly into the linked storage network",
+  "item.sophisticatedinterconnect.dimensional_deposit_upgrade": "Dimensional Deposit Upgrade",
+  "item.sophisticatedinterconnect.dimensional_deposit_upgrade.tooltip": "Sneak-right-click an RS or AE2 endpoint or Tom's Inventory Connector to deposit backpack items",
+  "creativetab.sophisticatedinterconnect_tab": "Sophisticated Interconnect",
+  "misc.sophisticatedinterconnect.link.linked": "Linked to storage network",
+  "misc.sophisticatedinterconnect.link.not_found": "No available storage network found",
+  "misc.sophisticatedinterconnect.link.unlinked": "Not linked: Sneak Right-Click an RS Controller, AE2 network block or Tom's Inventory Connector",
+  "misc.sophisticatedinterconnect.link.tooltip": "Linked at (%1$s, %2$s, %3$s) in %4$s"
+}
