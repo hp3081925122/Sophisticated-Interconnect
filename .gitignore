@@ -117,4 +117,7 @@ run/
 # Avoid ignoring Gradle wrapper jar file (.jar files are usually ignored)
 !gradle-wrapper.jar
 runs/
-gradle/
+*迁移文档*.md
+!gradle/wrapper/gradle-wrapper.jar
+
+run-data/

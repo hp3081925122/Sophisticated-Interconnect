@@ -9,6 +9,9 @@ displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
+[[mixins]]
+config="sophisticatedinterconnect.mixins.json"
+
 [[accessTransformers]]
 file="META-INF/accesstransformer.cfg"
 
@@ -27,13 +30,6 @@ ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
-modId="refinedstorage"
-type="optional"
-versionRange="${refined_storage_version_range}"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
 modId="sophisticatedcore"
 type="required"
 versionRange="${sophisticated_core_version_range}"
@@ -44,19 +40,5 @@ side="BOTH"
 modId="sophisticatedbackpacks"
 type="required"
 versionRange="${sophisticated_backpacks_version_range}"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
-modId="ae2"
-type="optional"
-versionRange="${ae2_version_range}"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.${mod_id}]]
-modId="toms_storage"
-type="optional"
-versionRange="${toms_storage_version_range}"
 ordering="AFTER"
 side="BOTH"

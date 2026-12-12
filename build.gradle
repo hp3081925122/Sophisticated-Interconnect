@@ -38,6 +38,9 @@ neoForge {
 
         client {
             client()
+            if (project.hasProperty('testWorld')) {
+                systemProperty 'selfmcp.world', project.property('testWorld')
+            }
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // 测试模组 self_mcp 加载后隐藏窗口，避免干扰使用电脑
             systemProperty 'selfmcp.window', 'hidden'
@@ -77,15 +80,23 @@ dependencies {
     }
     implementation "curse.maven:jade-324717:8591319"
 
-    implementation "curse.maven:refined-storage-243076:${project.refined_storage_file_id}"
+    compileOnly "curse.maven:refined-storage-243076:${project.refined_storage_file_id}"
     implementation "curse.maven:sophisticated-core-618298:${project.sophisticated_core_file_id}"
     implementation "curse.maven:sophisticated-backpacks-422301:${project.sophisticated_backpacks_file_id}"
     compileOnly "curse.maven:applied-energistics-2-223794:${project.ae2_file_id}"
 
-    // 仅开发环境运行，用于测试 AE2 与 Tom's 兼容
-    runtimeOnly "curse.maven:applied-energistics-2-223794:${project.ae2_file_id}"
-    runtimeOnly "curse.maven:guideme-1173950:9366366"
-    runtimeOnly "curse.maven:toms-storage-378609:8769956"
+    // 可单独选择开发环境加载的存储模组
+    def networks = providers.gradleProperty("networks").getOrElse("rs,ae2,toms").split(",")
+    if ("rs" in networks) {
+        runtimeOnly "curse.maven:refined-storage-243076:${project.refined_storage_file_id}"
+    }
+    if ("ae2" in networks) {
+        runtimeOnly "curse.maven:applied-energistics-2-223794:${project.ae2_file_id}"
+        runtimeOnly "curse.maven:guideme-1173950:9366366"
+    }
+    if ("toms" in networks) {
+        runtimeOnly "curse.maven:toms-storage-378609:8769956"
+    }
 }
 
 tasks.withType(ProcessResources).configureEach {
@@ -95,11 +106,8 @@ tasks.withType(ProcessResources).configureEach {
             neo_version: project.neo_version,
             neo_version_range: project.neo_version_range,
             loader_version_range: project.loader_version_range,
-            refined_storage_version_range: project.refined_storage_version_range,
             sophisticated_core_version_range: project.sophisticated_core_version_range,
             sophisticated_backpacks_version_range: project.sophisticated_backpacks_version_range,
-            ae2_version_range: project.ae2_version_range,
-            toms_storage_version_range: project.toms_storage_version_range,
             mod_id: project.mod_id,
             mod_name: project.mod_name,
             mod_license: project.mod_license,
@@ -130,4 +138,8 @@ publishing {
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources') {
+    from(project.files('LICENSE', 'CREDITS.md')) { into 'META-INF' }
 }
