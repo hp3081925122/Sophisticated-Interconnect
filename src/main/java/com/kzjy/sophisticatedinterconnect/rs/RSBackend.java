@@ -1,6 +1,7 @@
 package com.kzjy.sophisticatedinterconnect.rs;
 
 import com.kzjy.sophisticatedinterconnect.core.StorageTarget;
+import com.kzjy.sophisticatedinterconnect.core.NetworkTarget;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.energy.EnergyNetworkComponent;
@@ -14,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.server.level.ServerPlayer;
 import com.refinedmods.refinedstorage.common.api.security.SecurityHelper;
 import com.refinedmods.refinedstorage.common.api.security.PlatformSecurityNetworkComponent;
@@ -22,7 +23,7 @@ import com.refinedmods.refinedstorage.common.security.BuiltinPermission;
 import com.refinedmods.refinedstorage.api.network.security.SecurityActor;
 import java.util.List;
 
-/** Refined Storage 2 后端。只能在 RS 已加载时调用。 */
+/** Refined Storage 3 后端。只能在 RS 已加载时调用。 */
 public final class RSBackend {
     public static final String NAMESPACE = "refinedstorage";
 
@@ -40,7 +41,7 @@ public final class RSBackend {
         return null;
     }
 
-    private record Target(Network network) implements StorageTarget {
+    private record Target(Network network) implements NetworkTarget {
         @Override
         public boolean isActive() {
             EnergyNetworkComponent energy = network.getComponent(EnergyNetworkComponent.class);

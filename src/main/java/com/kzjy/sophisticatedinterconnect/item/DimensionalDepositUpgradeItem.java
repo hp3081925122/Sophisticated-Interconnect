@@ -10,8 +10,8 @@ import java.util.function.IntSupplier;
 public class DimensionalDepositUpgradeItem extends DepositUpgradeItem {
     private static final UpgradeType<DepositUpgradeWrapper> TYPE = new UpgradeType<>(DimensionalDepositUpgradeWrapper::new);
 
-    public DimensionalDepositUpgradeItem(IntSupplier filterSlotCount) {
-        super(filterSlotCount);
+    public DimensionalDepositUpgradeItem(IntSupplier filterSlotCount, Properties properties) {
+        super(filterSlotCount, properties);
     }
 
     @Override

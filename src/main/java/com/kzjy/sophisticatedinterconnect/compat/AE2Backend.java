@@ -9,13 +9,14 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.StorageHelper;
 import com.kzjy.sophisticatedinterconnect.core.StorageTarget;
+import com.kzjy.sophisticatedinterconnect.core.NetworkTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /** Applied Energistics 2 后端：任意接入 ME 网络的方块都可作为绑定点。只能在 AE2 已加载时调用。 */
 public final class AE2Backend {
@@ -47,7 +48,7 @@ public final class AE2Backend {
         return node != null ? new Target(node) : null;
     }
 
-    private record Target(IGridNode node) implements StorageTarget {
+    private record Target(IGridNode node) implements NetworkTarget {
         @Override
         public boolean isActive() {
             return node.getGrid() != null && node.isActive();

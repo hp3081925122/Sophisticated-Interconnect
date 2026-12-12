@@ -8,11 +8,11 @@
     "AVA"
   ],
   "key": {
-    "A": { "item": "minecraft:ender_eye" },
-    "B": { "item": "ae2:controller" },
-    "C": { "item": "minecraft:dragon_breath" },
-    "D": { "item": "sophisticatedbackpacks:advanced_pickup_upgrade" },
-    "V": { "item": "minecraft:nether_star" }
+    "A": "minecraft:ender_eye",
+    "B": "ae2:controller",
+    "C": "minecraft:dragon_breath",
+    "D": "sophisticatedbackpacks:advanced_pickup_upgrade",
+    "V": "minecraft:nether_star"
   },
   "result": { "id": "sophisticatedinterconnect:dimensional_pickup_upgrade", "count": 1 }
 }

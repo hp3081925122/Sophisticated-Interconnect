@@ -7,9 +7,9 @@
     "AAA"
   ],
   "key": {
-    "A": { "item": "minecraft:popped_chorus_fruit" },
-    "B": { "item": "minecraft:gold_ingot" },
-    "C": { "item": "sophisticatedinterconnect:dimensional_pickup_upgrade" }
+    "A": "minecraft:popped_chorus_fruit",
+    "B": "minecraft:gold_ingot",
+    "C": "sophisticatedinterconnect:dimensional_pickup_upgrade"
   },
   "result": { "id": "sophisticatedinterconnect:dimensional_magnet_upgrade", "count": 1 }
 }

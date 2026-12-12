@@ -7,9 +7,7 @@ import com.kzjy.sophisticatedinterconnect.registry.ModCreativeModeTabs;
 import com.kzjy.sophisticatedinterconnect.registry.ModDataComponents;
 import com.kzjy.sophisticatedinterconnect.registry.ModItems;
 import com.mojang.logging.LogUtils;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Rarity;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -17,7 +15,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.p3pp3rf1y.sophisticatedbackpacks.upgrades.deposit.DepositUpgradeContainer;
 import net.p3pp3rf1y.sophisticatedbackpacks.upgrades.deposit.DepositUpgradeWrapper;
@@ -49,7 +46,6 @@ public final class SophisticatedInterconnect {
         ModCreativeModeTabs.register(modEventBus);
 
         modEventBus.addListener(this::commonSetup);
-        modEventBus.addListener(this::modifyDefaultComponents);
 
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SophisticatedInterconnect::onPickupPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SophisticatedInterconnect::clearPickupContext);
@@ -57,8 +53,8 @@ public final class SophisticatedInterconnect {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, NetworkLinkedItem::onRightClickBlock);
     }
 
-    public static ResourceLocation rl(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static Identifier rl(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
@@ -67,12 +63,6 @@ public final class SophisticatedInterconnect {
             UpgradeContainerRegistry.register(ModItems.DIMENSIONAL_PICKUP_UPGRADE.getId(), DIMENSIONAL_PICKUP_TYPE);
             UpgradeContainerRegistry.register(ModItems.DIMENSIONAL_DEPOSIT_UPGRADE.getId(), DIMENSIONAL_DEPOSIT_TYPE);
         });
-    }
-
-    private void modifyDefaultComponents(ModifyDefaultComponentsEvent event) {
-        event.modify(ModItems.DIMENSIONAL_MAGNET_UPGRADE.get(), b -> b.set(DataComponents.RARITY, Rarity.EPIC));
-        event.modify(ModItems.DIMENSIONAL_PICKUP_UPGRADE.get(), b -> b.set(DataComponents.RARITY, Rarity.EPIC));
-        event.modify(ModItems.DIMENSIONAL_DEPOSIT_UPGRADE.get(), b -> b.set(DataComponents.RARITY, Rarity.EPIC));
     }
 
     // 拾取前记录玩家，供次元拾取升级标记插入者

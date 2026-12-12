@@ -1,6 +1,6 @@
 # Sophisticated Interconnect
 
-Minecraft 1.21.1 · NeoForge · Java 21。需要精妙背包和精妙核心，可搭配 Refined Storage 2、Applied Energistics 2 或 Tom's Simple Storage。
+Minecraft 26.1.2 · NeoForge · Java 25。需要精妙背包和精妙核心，可搭配 Refined Storage 3、Applied Energistics 2 或 Tom's Simple Storage。
 
 ## 使用
 
@@ -12,7 +12,9 @@ Minecraft 1.21.1 · NeoForge · Java 21。需要精妙背包和精妙核心，�
 
 ## 开发与回归
 
-使用 Java 21 执行 `.\gradlew.bat compileJava processResources`。开发客户端默认加载三个兼容模组，可用 `-Pnetworks=rs`、`-Pnetworks=ae2`、`-Pnetworks=toms` 或 `-Pnetworks=none` 隔离运行。
+使用 Java 25 执行 `.\gradlew.bat compileJava processResources`。开发客户端默认加载三个兼容模组，可用 `-Pnetworks=rs`、`-Pnetworks=ae2`、`-Pnetworks=toms` 或 `-Pnetworks=none` 隔离运行。
+
+用 `.\gradlew.bat runGameTestServer -PgameTests` 在独立测试目录运行服务端测试，按实际加载的模组启用相应测试。默认编译不包含测试类。
 
 安装开发用 self_mcp 后，以 `.\gradlew.bat runClient -PtestWorld=sophisticatedinterconnect-regression` 进入专用超平坦存档，执行 `mctest.py run mctest/binding_test.py`。脚本会清空玩家背包、清理测试区及重建网络，只能在专用测试存档运行。
 

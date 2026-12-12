@@ -2,21 +2,23 @@ package com.kzjy.sophisticatedinterconnect.compat;
 
 import com.kzjy.sophisticatedinterconnect.core.StorageTarget;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
-import javax.annotation.Nullable;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import java.util.function.Consumer;
+import org.jspecify.annotations.Nullable;
 
 /** 通过 NeoForge 物品栏能力写入。目前只对 Tom's Simple Storage 的物品栏连接器开放绑定，无需编译依赖。 */
 public final class ItemHandlerBackend {
-    private static final ResourceLocation TOMS_CONNECTOR = ResourceLocation.fromNamespaceAndPath("toms_storage", "inventory_connector");
+    private static final Identifier TOMS_CONNECTOR = Identifier.fromNamespaceAndPath("toms_storage", "inventory_connector");
 
     private ItemHandlerBackend() {
     }
@@ -30,18 +32,19 @@ public final class ItemHandlerBackend {
         if (!isTomsConnector(level.getBlockState(pos))) {
             return null;
         }
-        return new Target(level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null));
+        return new Target(level.getCapability(Capabilities.Item.BLOCK, pos, null));
     }
 
-    private record Target(@Nullable IItemHandler handler) implements StorageTarget {
+    private record Target(@Nullable ResourceHandler<ItemResource> handler) implements StorageTarget {
         @Override
         public boolean isActive() {
             return handler != null;
         }
 
         @Override
-        public ItemStack insert(ItemStack stack, boolean simulate, @Nullable Player player) {
-            return handler == null || stack.isEmpty() ? stack : ItemHandlerHelper.insertItemStacked(handler, stack, simulate);
+        public int insert(ItemResource resource, int amount, TransactionContext tx,
+                          @Nullable Player player, Consumer<ItemStack> recover) {
+            return handler == null ? 0 : handler.insert(resource, amount, tx);
         }
     }
 }

@@ -121,3 +121,4 @@ runs/
 !gradle/wrapper/gradle-wrapper.jar
 
 run-data/
+run-gametest/

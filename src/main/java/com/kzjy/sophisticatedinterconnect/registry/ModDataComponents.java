@@ -29,8 +29,8 @@ public final class ModDataComponents {
     }
 
     public static void register(IEventBus bus) {
-        COMPONENTS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mobackup", "linked_network"), SophisticatedInterconnect.rl("linked_network"));
-        COMPONENTS.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("mobackup", "endpoint"), SophisticatedInterconnect.rl("endpoint"));
+        COMPONENTS.addAlias(net.minecraft.resources.Identifier.fromNamespaceAndPath("mobackup", "linked_network"), SophisticatedInterconnect.rl("linked_network"));
+        COMPONENTS.addAlias(net.minecraft.resources.Identifier.fromNamespaceAndPath("mobackup", "endpoint"), SophisticatedInterconnect.rl("endpoint"));
         COMPONENTS.register(bus);
     }
 }

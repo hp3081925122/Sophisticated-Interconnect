@@ -13,8 +13,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.entity.player.Player;
 import com.kzjy.sophisticatedinterconnect.SophisticatedInterconnect;
 
@@ -35,13 +36,15 @@ public final class StorageLinks {
             return false;
         }
         var data = block.getPersistentData();
-        if (!data.hasUUID(ENDPOINT)) {
-            data.putUUID(ENDPOINT, data.hasUUID("mobackup:endpoint") ? data.getUUID("mobackup:endpoint") : UUID.randomUUID());
+        UUID endpoint = data.read(ENDPOINT, UUIDUtil.CODEC).orElseGet(() -> {
+            UUID id = data.read("mobackup:endpoint", UUIDUtil.CODEC).orElseGet(UUID::randomUUID);
+            data.store(ENDPOINT, UUIDUtil.CODEC, id);
             block.setChanged();
-        }
-        stack.set(ModDataComponents.ENDPOINT.get(), data.getUUID(ENDPOINT));
+            return id;
+        });
+        stack.set(ModDataComponents.ENDPOINT.get(), endpoint);
         stack.set(ModDataComponents.LINKED_NETWORK.get(), GlobalPos.of(level.dimension(), pos));
-        SophisticatedInterconnect.LOGGER.debug("Linked storage at {} in {}", pos, level.dimension().location());
+        SophisticatedInterconnect.LOGGER.debug("Linked storage at {} in {}", pos, level.dimension().identifier());
         return true;
     }
 
@@ -97,8 +100,8 @@ public final class StorageLinks {
     }
 
     private static boolean matchesEndpoint(net.minecraft.nbt.CompoundTag data, UUID id) {
-        String key = data.hasUUID(ENDPOINT) ? ENDPOINT : "mobackup:endpoint";
-        return data.hasUUID(key) && id.equals(data.getUUID(key));
+        return data.read(ENDPOINT, UUIDUtil.CODEC)
+                .or(() -> data.read("mobackup:endpoint", UUIDUtil.CODEC)).filter(id::equals).isPresent();
     }
 
     public static boolean isActive(@Nullable StorageTarget target) {

@@ -3,13 +3,18 @@ import json
 
 PRE = """
 var R = Java.loadClass('net.minecraft.core.registries.BuiltInRegistries');
-var RL = Java.loadClass('net.minecraft.resources.ResourceLocation');
+var RL = Java.loadClass('net.minecraft.resources.Identifier');
+var Tx = Java.loadClass('net.neoforged.neoforge.transfer.transaction.Transaction');
+var IRN = Java.loadClass('net.neoforged.neoforge.transfer.item.ItemResource');
+var RK = Java.loadClass('net.minecraft.resources.ResourceKey');
+var Regs = Java.loadClass('net.minecraft.core.registries.Registries');
+function recipeKey(id){ return RK.create(Regs.RECIPE,RL.parse(id)); }
 var IS = Java.loadClass('net.minecraft.world.item.ItemStack');
 var BP = Java.loadClass('net.minecraft.core.BlockPos');
 var Hand = Java.loadClass('net.minecraft.world.InteractionHand');
 var BW = Java.loadClass('net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper');
 var MDC = Java.loadClass('com.kzjy.sophisticatedinterconnect.registry.ModDataComponents');
-function item(id, n) { return new IS(R.ITEM.get(RL.parse(id)), n || 1); }
+function item(id, n) { return new IS(R.ITEM.getValue(RL.parse(id)), n || 1); }
 function sp() { return server.getPlayerList().getPlayers().get(0); }
 function bag() { return BW.fromStack(sp().getInventory().getItem(1)); }
 function wrapper(n) {
@@ -66,9 +71,9 @@ def give_backpack_with_held_upgrade(fill=None):
     var p = sp(); var up = p.getInventory().getItem(0).copy(); var bp = p.getInventory().getItem(1);
     var w = BW.fromStack(bp); w.getUpgradeHandler().setStackInSlot(0, up);
     %s
-    p.getInventory().setItem(0, IS.EMPTY); return 'upgrade slots=' + w.getUpgradeHandler().getSlots()
+    p.getInventory().setItem(0, IS.EMPTY); return 'upgrade slots=' + w.getUpgradeHandler().size()
         + ' installed=' + w.getUpgradeHandler().getStackInSlot(0).getItem();
-    """ % (("w.getInventoryHandler().insertItem(item('%s', %d), false);" % fill) if fill else "")
+    """ % (("w.getInventoryHandler().setStackInSlot(0,item('%s', %d));" % fill) if fill else "")
     return sjs(code)
 
 
@@ -78,18 +83,18 @@ def count(code, item_id):
 
 def outside(item_id):
     return sjs("""
-    var id=R.ITEM.get(RL.parse('%s')), p=sp(), inv=p.getInventory();
+    var id=R.ITEM.getValue(RL.parse('%s')), p=sp(), inv=p.getInventory();
     var bag=BW.fromStack(inv.getItem(1)).getInventoryHandler();
     var loose=0, stored=0, ground=0;
     for(var i=0;i<inv.getContainerSize();i++){
-        var a=inv.getItem(i); if(a.is(id)) loose+=a.getCount();
+        var a=inv.getItem(i); if(a.getItem().equals(id)) loose+=a.getCount();
     }
-    for(var i=0;i<bag.getSlots();i++){
-        var b=bag.getStackInSlot(i); if(b.is(id)) stored+=b.getCount();
+    for(var i=0;i<bag.size();i++){
+        var b=bag.getStackInSlot(i); if(b.getItem().equals(id)) stored+=b.getCount();
     }
     var drops=lvl().getEntitiesOfClass(Java.loadClass('net.minecraft.world.entity.item.ItemEntity'),p.getBoundingBox().inflate(8));
     for(var j=0;j<drops.size();j++){
-        var s=drops.get(j).getItem(); if(s.is(id)) ground+=s.getCount();
+        var s=drops.get(j).getItem(); if(s.getItem().equals(id)) ground+=s.getCount();
     }
     return loose+','+stored+','+ground;
     """ % item_id)
@@ -103,20 +108,20 @@ if state().get("screen"):
 mods = {"RS": "refinedstorage", "AE2": "ae2", "Toms": "toms_storage"}
 active = [name for name, mod in mods.items() if sjs("return Java.loadClass('net.neoforged.fml.ModList').get().isLoaded('%s');" % mod) == "true"]
 variant = str(js("String(server.getWorldData().getLevelName())")).removeprefix("sophisticatedinterconnect-regression")
-expect(active == {"-rs": ["RS"], "-ae2": ["AE2"], "-toms": ["Toms"], "-none": [], "": list(mods)}[variant],
+expect(active == {"-rs": ["RS"], "-ae2": ["AE2"], "-toms": ["Toms"], "-none": [], "-2612": list(mods), "": list(mods)}[variant],
        "unexpected storage dependencies " + str(active))
 print("active networks", active)
 for name, suffix in (("RS", ""), ("AE2", "_ae2"), ("Toms", "_toms")):
     for upgrade in ("pickup", "deposit"):
         recipe = "sophisticatedinterconnect:dimensional_%s_upgrade%s" % (upgrade, suffix)
-        present = sjs("return server.getRecipeManager().byKey(RL.parse('%s')).isPresent();" % recipe)
+        present = sjs("return server.getRecipeManager().byKey(recipeKey('%s')).isPresent();" % recipe)
         expect((present == "true") == (name in active), "recipe availability " + recipe)
 
 Y = 80
 command("gamemode creative @s")
 command("tp @s 20 80 0")
 command("fill 12 79 -6 44 79 10 stone")
-command("gamerule doMobSpawning false")
+command("gamerule minecraft:spawn_mobs false")
 command("fill 15 %d -2 40 %d 8 air" % (Y, Y + 3))
 command("kill @e[type=item,distance=..32]")
 
@@ -150,7 +155,7 @@ return node.getGrid().getStorageService().getInventory().getAvailableStacks().ge
 """
 TOMS_COUNT = """
 var be = lvl().getBlockEntity(new BP(33, %d, 2)); var c = 0;
-for (var i = 0; i < be.getContainerSize(); i++) { var s = be.getItem(i); if (s.is(R.ITEM.get(RL.parse('%s')))) c += s.getCount(); }
+for (var i = 0; i < be.getContainerSize(); i++) { var s = be.getItem(i); if (s.getItem().equals(R.ITEM.getValue(RL.parse('%s')))) c += s.getCount(); }
 return c;
 """
 
@@ -175,8 +180,8 @@ for name, x, count_code in targets:
     var items=new (Java.loadClass('java.util.ArrayList'))();
     for(var i=0;i<9;i++) items.add(i==4?up.copy():item(i==3||i==5?'minecraft:gold_ingot':'minecraft:popped_chorus_fruit'));
     var input=Java.loadClass('net.minecraft.world.item.crafting.CraftingInput').of(3,3,items);
-    var recipe=server.getRecipeManager().byKey(RL.parse('sophisticatedinterconnect:dimensional_magnet_upgrade')).get().value();
-    var out=recipe.assemble(input,server.registryAccess());
+    var recipe=server.getRecipeManager().byKey(recipeKey('sophisticatedinterconnect:dimensional_magnet_upgrade')).get().value();
+    var out=recipe.assemble(input);
     return recipe.matches(input,lvl()) && up.get(MDC.ENDPOINT.get()).equals(out.get(MDC.ENDPOINT.get()))
         && up.get(MDC.LINKED_NETWORK.get()).equals(out.get(MDC.LINKED_NETWORK.get()));
     """)
@@ -186,7 +191,9 @@ for name, x, count_code in targets:
     var links=Java.loadClass('com.kzjy.sophisticatedinterconnect.core.StorageLinks');
     var nether=server.getLevel(Java.loadClass('net.minecraft.world.level.Level').NETHER);
     var target=links.resolve(nether, sp().getMainHandItem(), sp());
-    return target!=null && target.insert(item('minecraft:diamond',5),true,sp()).isEmpty();
+    var probe=Tx.openRoot();
+    try { return target!=null && target.insert(IRN.of(item('minecraft:diamond')),5,probe,sp(),function(left){})==5; }
+    finally { probe.close(); }
     """)
     expect(simulated == "true" and count(count_code, "minecraft:diamond") == 0, name + " cross dimension simulation")
     # 2) 拾取：掉落物应进入网络，不进背包
@@ -197,7 +204,7 @@ for name, x, count_code in targets:
     command("summon item %s %s %s {Item:{id:'minecraft:diamond',count:5},PickupDelay:0}" % (x + 0.5, Y, -1.5))
     wait_until(lambda: sjs(count_code % (Y, "minecraft:diamond")) not in (before,), timeout=5, desc=name + " pickup")
     after = sjs(count_code % (Y, "minecraft:diamond"))
-    inv = sjs("var c=0; var inv=sp().getInventory(); for (var i=0;i<inv.getContainerSize();i++){ if(inv.getItem(i).is(R.ITEM.get(RL.parse('minecraft:diamond')))) c+=inv.getItem(i).getCount(); } return c;")
+    inv = sjs("var c=0; var inv=sp().getInventory(); for (var i=0;i<inv.getContainerSize();i++){ if(inv.getItem(i).getItem().equals(R.ITEM.getValue(RL.parse('minecraft:diamond')))) c+=inv.getItem(i).getCount(); } return c;")
     print(name, "pickup diamonds network:", before, "->", after, "player inv:", inv)
     expect(float(after) - float(before) == 5 and outside("minecraft:diamond") == "0,0,0",
            name + " pickup count mismatch")
@@ -259,11 +266,11 @@ if "Toms" in active:
     sjs("""
     bag().getUpgradeHandler().setStackInSlot(1,item('sophisticatedbackpacks:tank_upgrade'));
     wrapper(0).setPickupXp(true);
-    return bag().getFluidHandler().get().getTanks();
+    return bag().getFluidHandler().get().size();
     """)
     base_xp = int(sjs("return sp().totalExperience;"))
     command("summon experience_orb 37 80 4 {Value:7s,Count:10}")
-    fluid = "return bag().getFluidHandler().get().getFluidInTank(0).getAmount();"
+    fluid = "return bag().getFluidHandler().get().getAmountAsInt(0);"
     wait_until(lambda: int(sjs(fluid)) > 0 and int(sjs(fluid)) + 20 * (int(sjs("return sp().totalExperience;")) - base_xp) == 1400,
                timeout=8, desc="merged xp conservation")
     print("xp merged", sjs(fluid), "player", int(sjs("return sp().totalExperience;")) - base_xp)
@@ -272,12 +279,13 @@ if "Toms" in active:
     top = sjs("""
     var h=bag().getFluidHandler().get();
     var F=Java.loadClass('net.p3pp3rf1y.sophisticatedcore.init.ModFluids');
-    var action=Java.loadClass('net.neoforged.neoforge.fluids.capability.IFluidHandler$FluidAction').EXECUTE;
-    var goal=h.getTankCapacity(0)-30;
-    for(var n=0;n<100 && h.getFluidInTank(0).getAmount()<goal;n++){
-        h.fill(F.EXPERIENCE_TAG,goal-h.getFluidInTank(0).getAmount(),F.XP_STILL.get(),action);
+    var goal=h.getCapacityAsLong(0,h.getResource(0))-30;
+    for(var n=0;n<100 && h.getAmountAsInt(0)<goal;n++){
+        var tx=Tx.openRoot();
+        try { h.insert(F.EXPERIENCE_TAG,goal-h.getAmountAsInt(0),F.XP_STILL.get(),tx); tx.commit(); }
+        finally { tx.close(); }
     }
-    if(h.getFluidInTank(0).getAmount()!=goal) throw 'tank setup';
+    if(h.getAmountAsInt(0)!=goal) throw 'tank setup';
     return goal;
     """)
     base_xp = int(sjs("return sp().totalExperience;"))

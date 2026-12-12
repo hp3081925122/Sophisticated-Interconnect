@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 /** 潜行右键 RS、AE2 网络方块或 Tom's 物品栏连接器完成绑定。 */
 public interface NetworkLinkedItem {
@@ -39,22 +39,22 @@ public interface NetworkLinkedItem {
         }
         if (level instanceof ServerLevel serverLevel) {
             if (StorageLinks.link(stack, serverLevel, pos, player)) {
-                player.displayClientMessage(Component.translatable("misc.sophisticatedinterconnect.link.linked"), true);
+                player.sendOverlayMessage(Component.translatable("misc.sophisticatedinterconnect.link.linked"));
             } else {
-                player.displayClientMessage(Component.translatable("misc.sophisticatedinterconnect.link.not_found"), true);
+                player.sendOverlayMessage(Component.translatable("misc.sophisticatedinterconnect.link.not_found"));
             }
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
-    default void appendLinkTooltip(ItemStack stack, List<Component> tooltip) {
+    default void appendLinkTooltip(ItemStack stack, Consumer<Component> tooltip) {
         GlobalPos link = StorageLinks.getLink(stack);
         if (link != null && stack.has(ModDataComponents.ENDPOINT.get())) {
-            tooltip.add(Component.translatable("misc.sophisticatedinterconnect.link.tooltip",
+            tooltip.accept(Component.translatable("misc.sophisticatedinterconnect.link.tooltip",
                     link.pos().getX(), link.pos().getY(), link.pos().getZ(),
-                    link.dimension().location().toString()).withStyle(ChatFormatting.GRAY));
+                    link.dimension().identifier().toString()).withStyle(ChatFormatting.GRAY));
         } else {
-            tooltip.add(Component.translatable("misc.sophisticatedinterconnect.link.unlinked").withStyle(ChatFormatting.RED));
+            tooltip.accept(Component.translatable("misc.sophisticatedinterconnect.link.unlinked").withStyle(ChatFormatting.RED));
         }
     }
 }

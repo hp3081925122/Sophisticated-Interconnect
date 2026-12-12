@@ -9,7 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.p3pp3rf1y.sophisticatedbackpacks.api.IItemHandlerInteractionUpgrade;
+import net.p3pp3rf1y.sophisticatedbackpacks.api.IItemResourceHandlerInteractionUpgrade;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
 
@@ -43,7 +43,7 @@ public final class DepositInteractionHandler {
             return;
         }
         List<DimensionalDepositUpgradeWrapper> upgrades = BackpackWrapper.fromStack(stack).getUpgradeHandler()
-                .getWrappersThatImplement(IItemHandlerInteractionUpgrade.class).stream()
+                .getWrappersThatImplement(IItemResourceHandlerInteractionUpgrade.class).stream()
                 .filter(DimensionalDepositUpgradeWrapper.class::isInstance)
                 .map(DimensionalDepositUpgradeWrapper.class::cast)
                 .toList();
@@ -56,7 +56,7 @@ public final class DepositInteractionHandler {
             InsertOnlyHandler handler = new InsertOnlyHandler(target, player);
             upgrades.forEach(u -> u.onHandlerInteract(handler, player));
         } else {
-            player.displayClientMessage(Component.translatable("misc.sophisticatedinterconnect.link.not_found"), true);
+            player.sendOverlayMessage(Component.translatable("misc.sophisticatedinterconnect.link.not_found"));
         }
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);

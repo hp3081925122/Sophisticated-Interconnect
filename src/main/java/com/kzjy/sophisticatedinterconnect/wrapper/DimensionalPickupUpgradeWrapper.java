@@ -7,6 +7,8 @@ import net.minecraft.world.level.Level;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.pickup.PickupUpgradeWrapper;
 
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import java.util.function.Consumer;
 
 /** 拾取的物品优先写入绑定的存储网络，失败时进入背包。 */
@@ -18,11 +20,10 @@ public class DimensionalPickupUpgradeWrapper extends PickupUpgradeWrapper {
     }
 
     @Override
-    public ItemStack pickup(Level level, ItemStack stack, boolean simulate) {
-        if (PickupContext.blocked() || !getFilterLogic().matchesFilter(stack)) {
-            return stack;
+    public int pickup(Level level, ItemResource resource, int amount, TransactionContext tx) {
+        if (PickupContext.blocked() || !getFilterLogic().matchesFilter(resource)) {
+            return 0;
         }
-        ItemStack left = networkCache.insert(level, upgrade, PickupContext.current(), stack, simulate);
-        return left.isEmpty() ? left : storageWrapper.getInventoryForUpgradeProcessing().insertItem(left, simulate);
+        return networkCache.insert(level, upgrade, PickupContext.current(), storageWrapper, resource, amount, tx);
     }
 }

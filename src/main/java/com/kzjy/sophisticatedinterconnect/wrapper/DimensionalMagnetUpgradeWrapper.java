@@ -17,15 +17,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.p3pp3rf1y.sophisticatedcore.api.IStorageWrapper;
 import net.p3pp3rf1y.sophisticatedcore.init.ModFluids;
-import net.p3pp3rf1y.sophisticatedcore.inventory.IItemHandlerSimpleInserter;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.magnet.MagnetUpgradeWrapper;
 import net.p3pp3rf1y.sophisticatedcore.util.XpHelper;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import java.util.function.Consumer;
 
 /** 吸附的物品优先写入绑定的存储网络，失败时进入背包；经验球行为与普通磁吸一致。 */
@@ -44,7 +45,7 @@ public class DimensionalMagnetUpgradeWrapper extends MagnetUpgradeWrapper {
 
     @Override
     public void tick(@Nullable Entity entity, Level level, BlockPos pos) {
-        if (level.isClientSide || isInCooldown(level) || entity instanceof Player p && p.isSpectator()) {
+        if (level.isClientSide() || isInCooldown(level) || entity instanceof Player p && p.isSpectator()) {
             return;
         }
         int cooldown = shouldPickupItems() ? pickupItems(entity, level, pos) : FULL_COOLDOWN_TICKS;
@@ -55,19 +56,18 @@ public class DimensionalMagnetUpgradeWrapper extends MagnetUpgradeWrapper {
     }
 
     @Override
-    public ItemStack pickup(Level level, ItemStack stack, boolean simulate) {
-        if (PickupContext.blocked() || !shouldPickupItems() || !getFilterLogic().matchesFilter(stack)) {
-            return stack;
+    public int pickup(Level level, ItemResource resource, int amount, TransactionContext tx) {
+        if (PickupContext.blocked() || !shouldPickupItems() || !getFilterLogic().matchesFilter(resource)) {
+            return 0;
         }
         // 玩家接触拾取时优先交给匹配的次元拾取升级，不依赖两个升级的槽位顺序。
         for (var pickup : storageWrapper.getUpgradeHandler().getTypeWrappers(DimensionalPickupUpgradeItem.TYPE)) {
-            if (pickup.isEnabled() && pickup.getFilterLogic().matchesFilter(stack)
+            if (pickup.isEnabled() && pickup.getFilterLogic().matchesFilter(resource)
                     && pickup.getUpgradeStack().has(com.kzjy.sophisticatedinterconnect.registry.ModDataComponents.ENDPOINT.get())) {
-                return stack;
+                return 0;
             }
         }
-        ItemStack left = networkCache.insert(level, upgrade, PickupContext.current(), stack, simulate);
-        return left.isEmpty() ? left : storageWrapper.getInventoryForUpgradeProcessing().insertItem(left, simulate);
+        return networkCache.insert(level, upgrade, PickupContext.current(), storageWrapper, resource, amount, tx);
     }
 
     private int radius() {
@@ -76,8 +76,10 @@ public class DimensionalMagnetUpgradeWrapper extends MagnetUpgradeWrapper {
 
     private boolean canFillStorageWithXp() {
         int unit = XpHelper.experienceToLiquid(1);
-        return storageWrapper.getFluidHandler().map(handler -> handler.fill(ModFluids.EXPERIENCE_TAG, unit,
-                ModFluids.XP_STILL.get(), IFluidHandler.FluidAction.SIMULATE) == unit).orElse(false);
+        try (var probe = Transaction.openRoot()) {
+            return storageWrapper.getFluidHandler().map(handler -> handler.insert(ModFluids.EXPERIENCE_TAG,
+                    unit, ModFluids.XP_STILL.get(), probe) == unit).orElse(false);
+        }
     }
 
     private int pickupXpOrbs(@Nullable Entity entity, Level level, BlockPos pos) {
@@ -102,16 +104,17 @@ public class DimensionalMagnetUpgradeWrapper extends MagnetUpgradeWrapper {
         long total = (long) orb.getValue() * orb.count;
         int request = (int) Math.min(total, Integer.MAX_VALUE / unit) * unit;
         return storageWrapper.getFluidHandler().map(handler -> {
-            int capacity = handler.fill(ModFluids.EXPERIENCE_TAG, request, ModFluids.XP_STILL.get(),
-                    IFluidHandler.FluidAction.SIMULATE);
-            int whole = capacity - capacity % unit;
-            if (whole == 0) {
-                return false;
+            int capacity;
+            try (var probe = Transaction.openRoot()) {
+                capacity = handler.insert(ModFluids.EXPERIENCE_TAG, request, ModFluids.XP_STILL.get(), probe);
             }
-            int added = handler.fill(ModFluids.EXPERIENCE_TAG, whole, ModFluids.XP_STILL.get(),
-                    IFluidHandler.FluidAction.EXECUTE);
-            if (added <= 0) {
-                return false;
+            int added = capacity - capacity % unit;
+            if (added <= 0) return false;
+            try (var tx = Transaction.openRoot()) {
+                if (handler.insert(ModFluids.EXPERIENCE_TAG, added, ModFluids.XP_STILL.get(), tx) != added) {
+                    return false;
+                }
+                tx.commit();
             }
             // 保留未吸收的完整份数，多余的零头单独留在原处。
             long left = total - added / unit;
@@ -122,7 +125,7 @@ public class DimensionalMagnetUpgradeWrapper extends MagnetUpgradeWrapper {
                     orb.discard();
                 } else {
                     orb.count = 1;
-                    orb.value = remainder;
+                    orb.setValue(remainder);
                 }
             } else if (remainder > 0) {
                 level.addFreshEntity(new ExperienceOrb(level, orb.getX(), orb.getY(), orb.getZ(), remainder));
@@ -137,7 +140,7 @@ public class DimensionalMagnetUpgradeWrapper extends MagnetUpgradeWrapper {
     private int pickupItems(@Nullable Entity entity, Level level, BlockPos pos) {
         Player player = entity instanceof Player p ? p : null;
         List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(radius()),
-                item -> item.isAlive() && item.pickupDelay <= 0
+                item -> item.isAlive() && !item.hasPickUpDelay()
                         && (item.getTarget() == null || player != null && item.getTarget().equals(player.getUUID())));
         if (items.isEmpty()) {
             return COOLDOWN_TICKS;
@@ -154,7 +157,7 @@ public class DimensionalMagnetUpgradeWrapper extends MagnetUpgradeWrapper {
             if (player != null && !PickupContext.allowMagnet(item, player)) {
                 continue;
             }
-            if (item.isAlive() && !item.getItem().isEmpty() && item.pickupDelay <= 0
+            if (item.isAlive() && !item.getItem().isEmpty() && !item.hasPickUpDelay()
                     && (item.getTarget() == null || player != null && item.getTarget().equals(player.getUUID()))
                     && getFilterLogic().matchesFilter(item.getItem()) && tryToInsertItem(item, level, player)) {
                 if (player != null) {
@@ -169,18 +172,14 @@ public class DimensionalMagnetUpgradeWrapper extends MagnetUpgradeWrapper {
     private boolean tryToInsertItem(ItemEntity itemEntity, Level level, @Nullable Player player) {
         ItemStack original = itemEntity.getItem().copy();
         Item item = original.getItem();
-        ItemStack stack = networkCache.insert(level, upgrade, player, original.copy(), false);
-        if (!stack.isEmpty()) {
-            IItemHandlerSimpleInserter inventory = storageWrapper.getInventoryForUpgradeProcessing();
-            if (inventory.insertItem(stack, true).getCount() != stack.getCount()) {
-                stack = inventory.insertItem(stack, false);
-            }
+        int picked;
+        try (var tx = Transaction.openRoot()) {
+            picked = networkCache.insert(level, upgrade, player, storageWrapper,
+                    ItemResource.of(original), original.getCount(), tx);
+            if (picked <= 0) return false;
+            tx.commit();
         }
-
-        int picked = original.getCount() - stack.getCount();
-        if (picked <= 0) {
-            return false;
-        }
+        ItemStack stack = original.copyWithCount(original.getCount() - picked);
         itemEntity.setItem(stack);
         if (player != null) {
             EventHooks.fireItemPickupPost(itemEntity, player, original);
@@ -194,11 +193,11 @@ public class DimensionalMagnetUpgradeWrapper extends MagnetUpgradeWrapper {
 
     private static void playItemPickupSound(Level level, Player player) {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS,
-                0.2F, (level.random.nextFloat() - level.random.nextFloat()) * 1.4F + 2.0F);
+                0.2F, (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 1.4F + 2.0F);
     }
 
     private static void playXpPickupSound(Level level, Player player) {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP,
-                SoundSource.PLAYERS, 0.1F, (level.random.nextFloat() - level.random.nextFloat()) * 0.35F + 0.9F);
+                SoundSource.PLAYERS, 0.1F, (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.35F + 0.9F);
     }
 }

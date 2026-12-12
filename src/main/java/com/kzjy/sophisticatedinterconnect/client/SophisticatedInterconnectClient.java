@@ -5,7 +5,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.p3pp3rf1y.sophisticatedbackpacks.client.gui.SBPButtonDefinitions;
+import net.p3pp3rf1y.sophisticatedbackpacks.client.gui.BackpackButtonDefinitions;
 import net.p3pp3rf1y.sophisticatedbackpacks.upgrades.deposit.DepositUpgradeTab;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.StorageScreenBase;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.UpgradeGuiManager;
@@ -35,12 +35,12 @@ public final class SophisticatedInterconnectClient {
     private static PickupUpgradeTab.Advanced pickupTab(ContentsFilteredUpgradeContainer<PickupUpgradeWrapper> container,
                                                        Position position, StorageScreenBase<?> screen) {
         return new PickupUpgradeTab.Advanced(container, position, screen,
-                SERVER.advancedPickupUpgrade.slotsInRow.get(), SBPButtonDefinitions.BACKPACK_CONTENTS_FILTER_TYPE);
+                SERVER.advancedPickupUpgrade.slotsInRow.get(), BackpackButtonDefinitions.BACKPACK_CONTENTS_FILTER_TYPE);
     }
 
     private static MagnetUpgradeTab.Advanced magnetTab(MagnetUpgradeContainer container, Position position,
                                                        StorageScreenBase<?> screen) {
         return new MagnetUpgradeTab.Advanced(container, position, screen,
-                SERVER.advancedMagnetUpgrade.slotsInRow.get(), SBPButtonDefinitions.BACKPACK_CONTENTS_FILTER_TYPE);
+                SERVER.advancedMagnetUpgrade.slotsInRow.get(), BackpackButtonDefinitions.BACKPACK_CONTENTS_FILTER_TYPE);
     }
 }
