@@ -120,16 +120,19 @@ command("fill 12 79 -6 44 79 10 stone")
 command("gamerule doMobSpawning false")
 command("fill 15 %d -2 40 %d 8 air" % (Y, Y + 3))
 command("kill @e[type=item,distance=..32]")
+command("kill @e[type=experience_orb,distance=..32]")
 
 if "RS" in active:
     # RS：创造控制器 + 1k 存储方块
-    command("setblock 20 %d 2 refinedstorage:creative_controller" % Y)
     command("setblock 21 %d 2 refinedstorage:1k_storage_block" % Y)
+    sleep(0.5)
+    command("setblock 20 %d 2 refinedstorage:creative_controller" % Y)
 if "AE2" in active:
     # AE2：创造能源元件 + 控制器 + 驱动器（插 1k 元件）
     command("setblock 25 %d 2 ae2:creative_energy_cell" % Y)
     command("setblock 26 %d 2 ae2:controller" % Y)
     command("setblock 27 %d 2 ae2:drive" % Y)
+    sleep(0.5)
     print(sjs("lvl().getBlockEntity(new BP(27, %d, 2)).getInternalInventory().setItemDirect(0, item('ae2:item_storage_cell_1k')); return 'cell';" % Y))
 if "Toms" in active:
     # Tom's：物品栏连接器 + 箱子
@@ -264,10 +267,13 @@ if "Toms" in active:
     return bag().getFluidHandler().get().getTanks();
     """)
     base_xp = int(sjs("return sp().totalExperience;"))
-    command("summon experience_orb 37 80 4 {Value:7s,Count:10}")
+    command("summon experience_orb 35 80 -1 {Motion:[0.0d,0.0d,0.0d],Value:7s,Count:10}")
     fluid = "return bag().getFluidHandler().get().getFluidInTank(0).getAmount();"
-    wait_until(lambda: int(sjs(fluid)) > 0 and int(sjs(fluid)) + 20 * (int(sjs("return sp().totalExperience;")) - base_xp) == 1400,
+    wait_until(lambda: int(sjs(fluid)) > 0, timeout=8, desc="merged xp tank")
+    command("tp @s 35 80 -1")
+    wait_until(lambda: int(sjs(fluid)) + 20 * (int(sjs("return sp().totalExperience;")) - base_xp) == 1400,
                timeout=8, desc="merged xp conservation")
+    command("tp @s 32.5 80 -0.5")
     print("xp merged", sjs(fluid), "player", int(sjs("return sp().totalExperience;")) - base_xp)
 
     # 仅余 30 毫桶时只允许写入 1 点，剩余 6 点由玩家回收
@@ -283,9 +289,9 @@ if "Toms" in active:
     return goal;
     """)
     base_xp = int(sjs("return sp().totalExperience;"))
-    command("summon experience_orb 37 80 4 {Value:7s,Count:1}")
+    command("summon experience_orb 35 80 -1 {Motion:[0.0d,0.0d,0.0d],Value:7s,Count:1}")
     wait_until(lambda: int(sjs(fluid)) == int(top) + 20, timeout=5, desc="xp whole point")
-    command("tp @s 37 80 4")
+    command("tp @s 35 80 -1")
     wait_until(lambda: int(sjs("return sp().totalExperience;")) == base_xp + 6, timeout=6, desc="xp remainder")
     print("xp limited 20 mB, 6 xp retained")
 

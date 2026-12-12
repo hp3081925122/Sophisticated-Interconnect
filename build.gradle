@@ -44,7 +44,7 @@ minecraft {
             args '--nogui'
         }
         gameTestServer {
-            property 'forge.enabledGameTestNamespaces', mod_id
+            property 'forge.enabledGameTestNamespaces', mod_id + ',minecraft'
         }
         data {
             workingDirectory project.file('run-data')
@@ -56,6 +56,9 @@ mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
     config "${mod_id}.mixins.json"
 
+}
+if (gradle.startParameter.taskNames.any { it.toLowerCase().endsWith('rungametestserver') }) {
+    sourceSets.main.java.srcDir 'src/gametest/java'
 }
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 repositories {
@@ -83,7 +86,9 @@ dependencies {
     def ae = 'maven.modrinth:ae2:QRpVsqDI'
     compileOnly fg.deobf(rs)
     compileOnly fg.deobf(ae)
-    def networks = providers.gradleProperty('networks').getOrElse('rs,ae2,toms').split(',')
+    // Tom's 1.7.1 的客户端方法引用会触发 Forge 开发专服的 DistExecutor 校验。
+    def dedicated = gradle.startParameter.taskNames.any { it.toLowerCase().endsWith('server') }
+    def networks = providers.gradleProperty('networks').getOrElse(dedicated ? 'rs,ae2' : 'rs,ae2,toms').split(',')
     if ('rs' in networks) runtimeOnly fg.deobf(rs)
     if ('ae2' in networks) {
         runtimeOnly fg.deobf(ae)

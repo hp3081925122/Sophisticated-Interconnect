@@ -14,6 +14,8 @@ Minecraft 1.20.1 · Forge · Java 17。需要精妙背包和精妙核心，可�
 
 使用 Java 17 执行 `.\gradlew.bat compileJava processResources`。开发客户端默认加载三个兼容模组，可用 `-Pnetworks=rs`、`-Pnetworks=ae2`、`-Pnetworks=toms` 或 `-Pnetworks=none` 隔离运行。
 
+执行 `.\gradlew.bat runGameTestServer` 可在开发专服验证拾取、磁吸、卸货、经验转换和绑定限制。测试需要同时启用 RS 与 AE2。Tom's 1.7.1 在 Forge 开发专服的 DistExecutor 校验中会尝试加载客户端类，因此开发专服默认仅加载 RS 和 AE2。这个设置不影响客户端和发布包。
+
 使用开发测试模组时，将 `-PtestMods=目录` 指向包含 Forge 版 self_mcp 0.3.0 的目录，并指定 `-PtestWorld=sophisticatedinterconnect-regression`。在专用测试存档中运行 `mctest.py run mctest/binding_test.py`。脚本会清空测试角色背包并重建测试区域。
 
 ## 来源与许可
